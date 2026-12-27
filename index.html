@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asisten Guru Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-indigo-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 font-bold text-lg">
+        <i class="fa-solid fa-chalkboard-user text-xl"></i>
+        <span>Asisten Guru</span>
+      </div>
+      <nav class="flex flex-wrap gap-1 text-sm font-medium">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-3 py-1.5 rounded-lg hover:bg-indigo-600 transition">Dashboard</button>
+        <button onclick="switchTab('siswa')" id="nav-siswa" class="px-3 py-1.5 rounded-lg hover:bg-indigo-600 transition">Data Siswa</button>
+        <button onclick="switchTab('absensi')" id="nav-absensi" class="px-3 py-1.5 rounded-lg hover:bg-indigo-600 transition">Absensi</button>
+        <button onclick="switchTab('nilai')" id="nav-nilai" class="px-3 py-1.5 rounded-lg hover:bg-indigo-600 transition">Nilai</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+    
+    <!-- Loading / Alert Bar -->
+    <div id="status-bar" class="hidden mb-4 px-4 py-2.5 rounded-lg text-sm font-medium"></div>
+
+    <!-- TAB: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">Total Siswa</p>
+            <p id="stat-siswa" class="text-2xl font-bold text-slate-800">0</p>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">Total Catatan Absensi</p>
+            <p id="stat-absensi" class="text-2xl font-bold text-slate-800">0</p>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">Rata-rata Nilai</p>
+            <p id="stat-nilai" class="text-2xl font-bold text-slate-800">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-slate-800">Aktivitas Nilai Terbaru</h2>
+          <button onclick="fetchAllData()" class="text-sm text-indigo-600 hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-rotate"></i> Muat Ulang
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="px-4 py-2 rounded-tl-lg">Tanggal</th>
+                <th class="px-4 py-2">Nama Siswa</th>
+                <th class="px-4 py-2">Kelas</th>
+                <th class="px-4 py-2">Mapel</th>
+                <th class="px-4 py-2 rounded-tr-lg">Nilai</th>
+              </tr>
+            </thead>
+            <tbody id="recent-nilai-body" class="divide-y divide-slate-100">
+              <tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada data nilai.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: DATA SISWA -->
+    <section id="tab-siswa" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold mb-4">Tambah Data Siswa</h2>
+        <form id="form-siswa" onsubmit="handleAddSiswa(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input type="text" id="sw-nis" placeholder="NIS" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <input type="text" id="sw-nama" placeholder="Nama Lengkap" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <input type="text" id="sw-kelas" placeholder="Kelas (cth: X-A)" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <select id="sw-jk" class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
+          </select>
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg px-4 py-2 text-sm transition">
+            <i class="fa-solid fa-plus mr-1"></i> Simpan
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold mb-4">Daftar Siswa</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="px-4 py-2">NIS</th>
+                <th class="px-4 py-2">Nama</th>
+                <th class="px-4 py-2">Kelas</th>
+                <th class="px-4 py-2">L/P</th>
+                <th class="px-4 py-2 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="siswa-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ABSENSI -->
+    <section id="tab-absensi" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-bold">Input Absensi Harian</h2>
+          <div class="flex items-center gap-2">
+            <label class="text-sm text-slate-600">Tanggal:</label>
+            <input type="date" id="abs-tanggal" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="px-4 py-2">NIS</th>
+                <th class="px-4 py-2">Nama</th>
+                <th class="px-4 py-2">Kelas</th>
+                <th class="px-4 py-2">Status Kehadiran</th>
+                <th class="px-4 py-2">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="absensi-form-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div class="mt-4 flex justify-end">
+          <button onclick="handleSaveAbsensi()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg px-5 py-2 text-sm transition">
+            <i class="fa-solid fa-save mr-1"></i> Simpan Absensi
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: NILAI -->
+    <section id="tab-nilai" class="tab-content hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold mb-4">Input Nilai Siswa</h2>
+        <form id="form-nilai" onsubmit="handleAddNilai(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <input type="date" id="nl-tanggal" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <select id="nl-siswa" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm lg:col-span-2">
+            <option value="">-- Pilih Siswa --</option>
+          </select>
+          <input type="text" id="nl-mapel" placeholder="Mata Pelajaran" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <select id="nl-jenis" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option value="Tugas">Tugas</option>
+            <option value="Ulangan Harian">Ulangan Harian</option>
+            <option value="UTS">UTS</option>
+            <option value="UAS">UAS</option>
+          </select>
+          <div class="flex gap-2">
+            <input type="number" id="nl-skor" min="0" max="100" placeholder="0-100" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium">Simpan</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold mb-4">Rekap Nilai</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="px-4 py-2">Tanggal</th>
+                <th class="px-4 py-2">Nama</th>
+                <th class="px-4 py-2">Kelas</th>
+                <th class="px-4 py-2">Mapel</th>
+                <th class="px-4 py-2">Jenis</th>
+                <th class="px-4 py-2">Nilai</th>
+              </tr>
+            </thead>
+            <tbody id="nilai-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200">
+    Asisten Guru Digital &bull; Hosted on GitHub Pages &bull; Powered by Google Apps Script
+  </footer>
+
+  <script>
+    // GANTI DENGAN URL WEB APP APPS SCRIPT ANDA
+    const API_URL = 'https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbxxEIyfBKbO4SypqqZqyhpAKuJhRhyTPiwF2i70kIJNdIAWRxW5odvUk2o9I8K6c0iEXw/exec';
+
+    let state = { siswa: [], absensi: [], nilai: [] };
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('abs-tanggal').value = today;
+    document.getElementById('nl-tanggal').value = today;
+
+    function showStatus(msg, type = 'info') {
+      const bar = document.getElementById('status-bar');
+      bar.className = 'mb-4 px-4 py-2.5 rounded-lg text-sm font-medium ' + (
+        type === 'error' ? 'bg-red-100 text-red-700' :
+        type === 'success' ? 'bg-emerald-100 text-emerald-700' :
+        'bg-indigo-100 text-indigo-700'
+      );
+      bar.textContent = msg;
+      bar.classList.remove('hidden');
+      if (type !== 'info') setTimeout(() => bar.classList.add('hidden'), 3500);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('header nav button').forEach(btn => {
+        btn.classList.remove('bg-indigo-900');
+      });
+      document.getElementById('nav-' + tabName).classList.add('bg-indigo-900');
+
+      localStorage.setItem('asisten_guru_tab', tabName);
+    }
+
+    async function fetchAllData() {
+      showStatus('Memuat data dari Google Sheets...');
+      try {
+        const res = await fetch(`${API_URL}?action=getAll`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          state = json.data;
+          renderAll();
+          document.getElementById('status-bar').classList.add('hidden');
+        } else {
+          showStatus('Gagal memuat data: ' + json.message, 'error');
+        }
+      } catch (err) {
+        showStatus('Koneksi gagal. Pastikan API_URL sudah benar dan Web App di-deploy sebagai Anyone.', 'error');
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('stat-siswa').textContent = state.siswa.length;
+      document.getElementById('stat-absensi').textContent = state.absensi.length;
+      if (state.nilai.length > 0) {
+        const avg = state.nilai.reduce((acc, n) => acc + Number(n.Nilai || 0), 0) / state.nilai.length;
+        document.getElementById('stat-nilai').textContent = avg.toFixed(1);
+      } else {
+        document.getElementById('stat-nilai').textContent = '0';
+      }
+
+      const recentBody = document.getElementById('recent-nilai-body');
+      const recent = [...state.nilai].reverse().slice(0, 5);
+      recentBody.innerHTML = recent.length ? recent.map(n => `
+        <tr>
+          <td class="px-4 py-2">${n.Tanggal}</td>
+          <td class="px-4 py-2 font-medium">${n.Nama}</td>
+          <td class="px-4 py-2">${n.Kelas}</td>
+          <td class="px-4 py-2">${n.Mapel}</td>
+          <td class="px-4 py-2 font-bold text-indigo-700">${n.Nilai}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada data nilai.</td></tr>';
+
+      const siswaBody = document.getElementById('siswa-table-body');
+      siswaBody.innerHTML = state.siswa.length ? state.siswa.map(s => `
+        <tr>
+          <td class="px-4 py-2">${s.NIS}</td>
+          <td class="px-4 py-2 font-medium">${s.Nama}</td>
+          <td class="px-4 py-2">${s.Kelas}</td>
+          <td class="px-4 py-2">${s.JenisKelamin}</td>
+          <td class="px-4 py-2 text-right">
+            <button onclick="handleDeleteSiswa('${s.ID}')" class="text-red-500 hover:text-red-700 text-xs font-medium">
+              <i class="fa-solid fa-trash"></i> Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>';
+
+      const absBody = document.getElementById('absensi-form-body');
+      absBody.innerHTML = state.siswa.length ? state.siswa.map(s => `
+        <tr data-nis="${s.NIS}" data-nama="${s.Nama}" data-kelas="${s.Kelas}">
+          <td class="px-4 py-2">${s.NIS}</td>
+          <td class="px-4 py-2 font-medium">${s.Nama}</td>
+          <td class="px-4 py-2">${s.Kelas}</td>
+          <td class="px-4 py-2">
+            <select class="abs-status border border-slate-300 rounded px-2 py-1 text-sm">
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Alpa">Alpa</option>
+            </select>
+          </td>
+          <td class="px-4 py-2">
+            <input type="text" class="abs-ket border border-slate-300 rounded px-2 py-1 text-sm w-full" placeholder="Opsional">
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Tambahkan data siswa terlebih dahulu.</td></tr>';
+
+      const selectSiswa = document.getElementById('nl-siswa');
+      selectSiswa.innerHTML = '<option value="">-- Pilih Siswa --</option>' + state.siswa.map(s =>
+        `<option value="${s.NIS}|${s.Nama}|${s.Kelas}">${s.Nama} (${s.Kelas})</option>`
+      ).join('');
+
+      const nilaiBody = document.getElementById('nilai-table-body');
+      nilaiBody.innerHTML = state.nilai.length ? [...state.nilai].reverse().map(n => `
+        <tr>
+          <td class="px-4 py-2">${n.Tanggal}</td>
+          <td class="px-4 py-2 font-medium">${n.Nama}</td>
+          <td class="px-4 py-2">${n.Kelas}</td>
+          <td class="px-4 py-2">${n.Mapel}</td>
+          <td class="px-4 py-2">${n.Jenis}</td>
+          <td class="px-4 py-2 font-bold text-indigo-700">${n.Nilai}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada data nilai.</td></tr>';
+    }
+
+    async function postData(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function handleAddSiswa(e) {
+      e.preventDefault();
+      showStatus('Menyimpan data siswa...');
+      const res = await postData({
+        action: 'addSiswa',
+        nis: document.getElementById('sw-nis').value.trim(),
+        nama: document.getElementById('sw-nama').value.trim(),
+        kelas: document.getElementById('sw-kelas').value.trim(),
+        jk: document.getElementById('sw-jk').value
+      });
+      if (res.status === 'success') {
+        document.getElementById('form-siswa').reset();
+        showStatus('Siswa berhasil ditambahkan!', 'success');
+        fetchAllData();
+      } else {
+        showStatus(res.message, 'error');
+      }
+    }
+
+    async function handleDeleteSiswa(id) {
+      if (!confirm('Yakin ingin menghapus data siswa ini?')) return;
+      showStatus('Menghapus data...');
+      const res = await postData({ action: 'deleteSiswa', id });
+      if (res.status === 'success') {
+        showStatus('Siswa dihapus.', 'success');
+        fetchAllData();
+      } else {
+        showStatus(res.message, 'error');
+      }
+    }
+
+    async function handleSaveAbsensi() {
+      const rows = document.querySelectorAll('#absensi-form-body tr[data-nis]');
+      if (!rows.length) return showStatus('Tidak ada data siswa untuk diabsen.', 'error');
+      const records = Array.from(rows).map(tr => ({
+        nis: tr.dataset.nis,
+        nama: tr.dataset.nama,
+        kelas: tr.dataset.kelas,
+        status: tr.querySelector('.abs-status').value,
+        keterangan: tr.querySelector('.abs-ket').value.trim()
+      }));
+      showStatus('Menyimpan absensi...');
+      const res = await postData({
+        action: 'saveAbsensi',
+        tanggal: document.getElementById('abs-tanggal').value,
+        records
+      });
+      if (res.status === 'success') {
+        showStatus('Absensi berhasil disimpan!', 'success');
+        fetchAllData();
+      } else {
+        showStatus(res.message, 'error');
+      }
+    }
+
+    async function handleAddNilai(e) {
+      e.preventDefault();
+      const [nis, nama, kelas] = document.getElementById('nl-siswa').value.split('|');
+      showStatus('Menyimpan nilai...');
+      const res = await postData({
+        action: 'addNilai',
+        tanggal: document.getElementById('nl-tanggal').value,
+        nis, nama, kelas,
+        mapel: document.getElementById('nl-mapel').value.trim(),
+        jenis: document.getElementById('nl-jenis').value,
+        nilai: document.getElementById('nl-skor').value
+      });
+      if (res.status === 'success') {
+        document.getElementById('nl-skor').value = '';
+        showStatus('Nilai berhasil disimpan!', 'success');
+        fetchAllData();
+      } else {
+        showStatus(res.message, 'error');
+      }
+    }
+
+    const savedTab = localStorage.getItem('asisten_guru_tab') || 'dashboard';
+    switchTab(savedTab);
+    fetchAllData();
+  </script>
+</body>
+</html>
